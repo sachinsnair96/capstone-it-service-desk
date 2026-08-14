@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IT Service Desk</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 1000px; margin: 40px auto; padding: 0 20px; background: #f5f7fa; }
+    .card { background: white; padding: 20px; margin: 15px 0; border-radius: 10px; box-shadow: 0 2px 8px #ddd; }
+    input, textarea, select, button { padding: 10px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+    button { cursor: pointer; }
+    .ticket { border-left: 5px solid #555; padding-left: 15px; }
+  </style>
+</head>
+<body>
+  <h1>IT Service Desk</h1>
+
+  <div class="card">
+    <h2>Create Ticket</h2>
+    <input id="title" placeholder="Issue title">
+    <textarea id="description" placeholder="Describe the issue"></textarea>
+    <select id="priority">
+      <option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option>
+    </select>
+    <button onclick="createTicket()">Create Ticket</button>
+  </div>
+
+  <div class="card">
+    <h2>Tickets</h2>
+    <div id="tickets">Loading...</div>
+  </div>
+
+<script>
+const API = "/api";
+
+async function loadTickets() {
+  const res = await fetch(`${API}/tickets`);
+  const tickets = await res.json();
+  document.getElementById("tickets").innerHTML = tickets.map(t => `
+    <div class="ticket">
+      <h3>#${t.id} - ${escapeHtml(t.title)}</h3>
+      <p>${escapeHtml(t.description)}</p>
+      <b>Priority:</b> ${t.priority} &nbsp;
+      <b>Status:</b> ${t.status}
+      <br><br>
+      <button onclick="closeTicket(${t.id})">Close Ticket</button>
+    </div>
+  `).join("") || "No tickets found.";
+}
+
+async function createTicket() {
+  const title = document.getElementById("title").value;
+  const description = document.getElementById("description").value;
+  const priority = document.getElementById("priority").value;
+
+  const res = await fetch(`${API}/tickets`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({title, description, priority})
+  });
+
+  if (!res.ok) {
+    alert("Unable to create ticket");
+    return;
+  }
+
+  document.getElementById("title").value = "";
+  document.getElementById("description").value = "";
+  loadTickets();
+}
+
+async function closeTicket(id) {
+  await fetch(`${API}/tickets/${id}`, {
+    method: "PATCH",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({status: "Closed"})
+  });
+  loadTickets();
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+  }[c]));
+}
+
+loadTickets();
+</script>
+</body>
+</html>
