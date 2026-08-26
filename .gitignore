@@ -6,3 +6,19 @@ __pycache__/
 postgres_data/
 node_modules/
 .DS_Store
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+
+# Local Terraform plan/output
+final-plan.txt
+
+# Terraform plan files
+*.tfplan
+*.plan

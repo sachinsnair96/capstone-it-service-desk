@@ -1,78 +1,190 @@
 # IT Service Desk
 
-A containerized IT Service Desk ticket management application demonstrating Docker, PostgreSQL, GitHub Actions CI/CD, and AWS EC2 deployment.
+A production-oriented IT Service Desk ticket management application demonstrating Docker, PostgreSQL, GitHub Actions CI/CD, Terraform, Amazon ECS Fargate, Application Load Balancer, Amazon RDS PostgreSQL, AWS Secrets Manager, CloudWatch Logs, and secure VPC networking.
 
-## Project Overview
+## 1. Project Overview
 
-The IT Service Desk provides a simple platform for creating and managing IT support tickets.
-
-The project demonstrates a complete DevOps workflow:
-
-- Application development
-- Docker containerization
-- PostgreSQL database
-- Automated testing with pytest
-- Git/GitHub version control
-- GitHub Actions CI
-- AWS EC2 deployment
-- GitHub Actions CD
-- Nginx reverse proxy
-- Production troubleshooting
-- Application health verification
-
-## Architecture
+The project progressed through:
 
 ```text
-                    Internet
-                       |
-                       v
-                  Nginx :80
-                       |
-                       v
-                Flask / Gunicorn
-                   Backend API
-                       |
-                       v
-                 PostgreSQL 16
+Local Development
+       |
+       v
+Docker + PostgreSQL
+       |
+       v
+GitHub + CI/CD
+       |
+       v
+AWS EC2 Deployment
+       |
+       v
+AWS ECS Fargate Production Architecture
+       |
+       v
+RDS PostgreSQL + ALB + Secrets Manager
 ```
 
-## Technology Stack
+The final deployment uses AWS managed services and infrastructure as code.
+
+## 2. Key Features
+
+- Create and manage IT service desk tickets
+- REST API
+- PostgreSQL persistence
+- Nginx reverse proxy
+- Docker containerization
+- Automated testing with Pytest
+- GitHub Actions CI/CD
+- Terraform infrastructure as code
+- ECS Fargate
+- Application Load Balancer
+- Amazon ECR
+- Amazon RDS PostgreSQL
+- AWS Secrets Manager
+- CloudWatch Logs
+- Private application networking
+- VPC endpoints
+- Health checks
+- Production troubleshooting and validation
+
+## 3. Final Production Architecture
+
+```text
+                              Internet
+                                  |
+                                  v
+                     +------------------------+
+                     | Application Load       |
+                     | Balancer               |
+                     | Public Subnets         |
+                     +-----------+------------+
+                                 |
+                                 | HTTP :80
+                                 v
+                +-----------------------------------+
+                |        ECS Fargate Service        |
+                |       Private Subnets             |
+                |                                   |
+                |  +-----------------------------+  |
+                |  | Nginx :80                  |  |
+                |  | Frontend + Reverse Proxy   |  |
+                |  +-------------+---------------+  |
+                |                |
+                |                v
+                |  +-----------------------------+  |
+                |  | Flask / Gunicorn :5000     |  |
+                |  | Backend REST API            |  |
+                |  +-------------+---------------+  |
+                +----------------|------------------+
+                                 |
+                                 | PostgreSQL :5432
+                                 v
+                     +------------------------+
+                     | Amazon RDS PostgreSQL  |
+                     | Private Subnets        |
+                     +------------------------+
+```
+
+### Supporting AWS Services
+
+```text
+Amazon ECR
+  +-- Backend container image
+  +-- Frontend container image
+
+AWS Secrets Manager
+  +-- DATABASE_URL
+
+Amazon CloudWatch Logs
+  +-- ECS backend logs
+  +-- ECS nginx logs
+
+VPC Endpoints
+  +-- ECR API
+  +-- ECR Docker
+  +-- CloudWatch Logs
+  +-- Secrets Manager
+  +-- S3
+
+Terraform
+  +-- Infrastructure provisioning
+  +-- Infrastructure validation
+```
+
+## 4. Technology Stack
 
 | Component | Technology |
 |---|---|
 | Frontend | HTML / JavaScript |
 | Backend | Python / Flask |
 | Application Server | Gunicorn |
-| Database | PostgreSQL 16 |
+| Database | PostgreSQL |
 | ORM | Flask-SQLAlchemy |
 | Testing | Pytest |
 | Web Server | Nginx |
 | Containerization | Docker |
-| Orchestration | Docker Compose |
+| Local Orchestration | Docker Compose |
 | Version Control | Git / GitHub |
 | CI/CD | GitHub Actions |
-| Cloud | AWS EC2 |
-| Operating System | Ubuntu 24.04 LTS |
-| AWS Region | ap-south-1 |
+| Infrastructure as Code | Terraform |
+| Container Registry | Amazon ECR |
+| Container Platform | Amazon ECS Fargate |
+| Load Balancer | Application Load Balancer |
+| Database Service | Amazon RDS PostgreSQL |
+| Secret Management | AWS Secrets Manager |
+| Logging | Amazon CloudWatch Logs |
+| Networking | Amazon VPC |
+| Region | ap-south-1 |
 
-## Docker Services
+## 5. Repository Structure
 
 ```text
-capstone-it-service-desk
+capstone-it-service-desk/
 |
-+-- frontend
-|   +-- nginx:1.27-alpine
++-- .github/
+|   +-- workflows/
+|       +-- ci.yml
+|       +-- cd.yml
 |
-+-- backend
-|   +-- Python 3.12
-|   +-- Flask
-|   +-- Gunicorn
++-- backend/
++-- frontend/
++-- nginx/
+|   +-- nginx.conf
+|   +-- nginx.ecs.conf
 |
-+-- db
-    +-- PostgreSQL 16 Alpine
++-- terraform/
+|   +-- providers.tf
+|   +-- variables.tf
+|   +-- networking.tf
+|   +-- networking_private.tf
+|   +-- security.tf
+|   +-- ecr.tf
+|   +-- ecs.tf
+|   +-- ecs_service.tf
+|   +-- task_definition.tf
+|   +-- alb.tf
+|   +-- rds.tf
+|   +-- secrets.tf
+|   +-- iam.tf
+|   +-- logging.tf
+|   +-- endpoints.tf
+|
++-- docs/
+|   +-- capstone-submission.md
+|   +-- submission-plan.md
+|   +-- IT-Service-Desk-Capstone-Documentation.docx
+|   +-- IT-Service-Desk-Capstone presentation.pptx
+|   +-- screenshots/
+|
++-- docker-compose.yml
++-- Dockerfile.frontend
++-- .env.example
++-- .gitignore
++-- README.md
 ```
 
-## Run Locally
+## 6. Local Development
 
 ```bash
 git clone https://github.com/sachinsnair96/capstone-it-service-desk.git
@@ -88,7 +200,7 @@ Open:
 http://localhost
 ```
 
-## API Health Check
+Health check:
 
 ```bash
 curl http://localhost/api/health
@@ -103,9 +215,9 @@ Expected:
 }
 ```
 
-## Database
+## 7. Database
 
-Connect to PostgreSQL:
+Connect to the local PostgreSQL container:
 
 ```bash
 docker compose exec db psql -U servicedesk -d servicedesk
@@ -117,11 +229,11 @@ List tables:
 \dt
 ```
 
-The application uses PostgreSQL to persist service desk tickets.
+The application uses Flask-SQLAlchemy to persist service desk tickets.
 
-## Testing
+## 8. Testing
 
-Backend tests use pytest:
+Backend tests use Pytest:
 
 ```bash
 cd backend
@@ -129,7 +241,14 @@ pip install -r requirements-dev.txt
 pytest -v
 ```
 
-## Continuous Integration
+CI configures the Python module path using:
+
+```yaml
+env:
+  PYTHONPATH: .
+```
+
+## 9. Continuous Integration
 
 CI is implemented in:
 
@@ -137,31 +256,25 @@ CI is implemented in:
 .github/workflows/ci.yml
 ```
 
-The CI pipeline:
-
-1. Checks out the repository.
-2. Sets up Python 3.12.
-3. Installs dependencies.
-4. Runs pytest.
-5. Builds the backend Docker image.
-6. Validates the frontend.
-
-The Python module path is configured using:
-
-```yaml
-env:
-  PYTHONPATH: .
-```
-
-## Continuous Deployment
-
-CD is implemented in:
+Pipeline:
 
 ```text
-.github/workflows/cd.yml
+Git Push
+   |
+   v
+GitHub Actions
+   |
+   +-- Checkout
+   +-- Setup Python
+   +-- Install dependencies
+   +-- Run pytest
+   +-- Build backend Docker image
+   +-- Validate frontend
 ```
 
-Deployment flow:
+## 10. Continuous Deployment
+
+The original CD workflow used EC2:
 
 ```text
 Git Push
@@ -170,8 +283,6 @@ Git Push
 GitHub Actions
     |
     +-- CI
-    |    +-- pytest
-    |    +-- Docker build
     |
     +-- CD
          +-- SSH to EC2
@@ -181,24 +292,21 @@ GitHub Actions
          +-- API health check
 ```
 
-## AWS Deployment
+The project subsequently evolved to the ECS Fargate architecture documented below.
 
-The application was deployed to:
+## 11. AWS Deployment Evolution
+
+### Stage 1 — EC2
+
+The initial AWS deployment used:
 
 ```text
 AWS EC2
 Ubuntu 24.04 LTS
 Region: ap-south-1
-Instance Type: t2.micro
 ```
 
-EC2 application directory:
-
-```text
-/home/ubuntu/capstone-it-service-desk
-```
-
-Production architecture:
+Architecture:
 
 ```text
 Internet
@@ -213,21 +321,247 @@ Flask / Gunicorn
 PostgreSQL
 ```
 
-## Production Application
+This stage demonstrated EC2 provisioning, security groups, SSH access, Docker Compose, GitHub Actions CD, troubleshooting, and public health verification.
 
-The deployed application was verified through the EC2 public IP:
+### Stage 2 — ECS Fargate
 
-```text
-http://13.127.28.233
-```
-
-Public health endpoint:
+The application was migrated to:
 
 ```text
-http://13.127.28.233/api/health
+Internet
+   |
+   v
+Application Load Balancer
+   |
+   v
+ECS Fargate
+   |
+   +-- Nginx / Frontend
+   |
+   +-- Flask / Gunicorn Backend
+           |
+           v
+       RDS PostgreSQL
 ```
 
-Expected:
+## 12. Terraform Infrastructure
+
+AWS infrastructure is managed from:
+
+```text
+terraform/
+```
+
+Terraform provisions and manages:
+
+- VPC
+- Public subnets
+- Private subnets
+- Internet Gateway
+- Route tables
+- VPC endpoints
+- Security groups
+- ECR repositories
+- ECS cluster
+- ECS task definition
+- ECS service
+- Application Load Balancer
+- Target group
+- HTTP listener
+- RDS PostgreSQL
+- DB subnet group
+- AWS Secrets Manager
+- IAM execution role
+- CloudWatch log group
+
+Validate the infrastructure:
+
+```bash
+terraform init
+terraform validate
+terraform plan
+```
+
+Final validation:
+
+```text
+No changes. Your infrastructure matches the configuration.
+```
+
+## 13. Container Images
+
+Production images are stored in Amazon ECR:
+
+```text
+Amazon ECR
+|
++-- it-service-desk-backend:v2
+|
++-- it-service-desk-frontend:v2
+```
+
+The ECS task definition references these images.
+
+## 14. ECS Task Architecture
+
+```text
+ECS Fargate Task
+|
++-- nginx
+|   +-- Port 80
+|   +-- Frontend
+|   +-- /api reverse proxy
+|
++-- backend
+    +-- Port 5000
+    +-- Flask
+    +-- Gunicorn
+```
+
+The backend receives `DATABASE_URL` through ECS secret injection.
+
+```text
+AWS Secrets Manager
+        |
+        | DATABASE_URL
+        v
+ECS Execution Role
+        |
+        v
+ECS Backend Container
+```
+
+## 15. Secrets Management
+
+The production database connection string is stored in AWS Secrets Manager.
+
+The ECS task definition references:
+
+```text
+DATABASE_URL
+```
+
+Sensitive credentials are not stored in application source code.
+
+Sensitive files must never be committed:
+
+```text
+.env
+*.pem
+*.key
+```
+
+## 16. Production Database
+
+The production database uses:
+
+```text
+Amazon RDS PostgreSQL
+```
+
+The RDS instance is deployed in private subnets.
+
+The database is not exposed directly to the public internet.
+
+Traffic flow:
+
+```text
+Internet
+   |
+   v
+ALB
+   |
+   v
+ECS
+   |
+   v
+RDS PostgreSQL :5432
+```
+
+## 17. CloudWatch Logging
+
+ECS containers send logs to:
+
+```text
+/ecs/it-service-desk
+```
+
+Example streams:
+
+```text
+backend/backend/<task-id>
+nginx/nginx/<task-id>
+```
+
+Logs provide visibility into application startup, Gunicorn, backend errors, Nginx activity, and container troubleshooting.
+
+## 18. Health Checks
+
+Backend:
+
+```text
+/api/health
+```
+
+ECS backend:
+
+```text
+http://localhost:5000/api/health
+```
+
+Nginx:
+
+```text
+http://localhost/
+```
+
+The ALB target group also performs application health checking.
+
+## 19. Final Production Verification
+
+The final ECS service was verified successfully:
+
+```text
+Desired:  1
+Running:  1
+Pending:  0
+Status:   ACTIVE
+```
+
+The active ECS task was:
+
+```text
+RUNNING
+HEALTHY
+```
+
+Both containers were healthy:
+
+```text
+backend   RUNNING   HEALTHY
+nginx     RUNNING   HEALTHY
+```
+
+The ALB target was:
+
+```text
+healthy
+```
+
+RDS was:
+
+```text
+available
+PostgreSQL
+```
+
+The application returned:
+
+```text
+HTTP 200 OK
+```
+
+The health endpoint returned:
 
 ```json
 {
@@ -236,90 +570,129 @@ Expected:
 }
 ```
 
-## Production Troubleshooting
-
-During deployment, the backend initially returned:
+Ticket creation was verified:
 
 ```text
-502 Bad Gateway
+POST /api/tickets
+HTTP 201 CREATED
 ```
 
-Backend logs showed a PostgreSQL hostname parsing error caused by a special character in the production database password.
-
-The password was changed to a URL-safe value and the Docker services were recreated.
-
-After the correction:
-
-- PostgreSQL connected successfully.
-- Backend started successfully.
-- Nginx returned API responses.
-- The health check returned `healthy`.
-
-## CI/CD Troubleshooting
-
-The first CI run failed because Python could not locate the backend application module. The workflow was corrected using:
-
-```yaml
-PYTHONPATH: .
-```
-
-The first CD run failed because SSH access to EC2 was restricted to the developer's public IP. SSH connectivity was corrected and verified using:
-
-```bash
-nc -vz -w 5 13.127.28.233 22
-```
-
-The final CD pipeline successfully:
-
-- Connected to EC2
-- Pulled the latest GitHub code
-- Rebuilt Docker services
-- Started the application
-- Verified container status
-- Performed the health check
-
-## Repository Structure
+Ticket retrieval was verified:
 
 ```text
-capstone-it-service-desk/
-|
-+-- .github/
-|   +-- workflows/
-|       +-- ci.yml
-|       +-- cd.yml
-|
-+-- backend/
-+-- frontend/
-+-- nginx/
-|
-+-- docs/
-|   +-- IT-Service-Desk-Capstone-Documentation.docx
-|   +-- capstone-submission.md
-|   +-- submission-plan.md
-|   +-- userdata.sh
-|   +-- screenshots/
-|
-+-- docker-compose.yml
-+-- .env.example
-+-- .gitignore
-+-- README.md
+GET /api/tickets
+HTTP 200 OK
 ```
 
-## Documentation
+End-to-end path:
 
-- [Complete Capstone Documentation](docs/IT-Service-Desk-Capstone-Documentation.docx)
-- [Detailed Capstone Submission](docs/capstone-submission.md)
-- [EC2 User Data Script](docs/userdata.sh)
+```text
+ALB
+ |
+ v
+Nginx
+ |
+ v
+Flask / Gunicorn
+ |
+ v
+RDS PostgreSQL
+```
 
-## Evidence
+## 20. Production Troubleshooting
 
-All project and deployment evidence is stored under:
+During ECS deployment, the backend initially failed to start with:
+
+```text
+sqlalchemy.exc.ArgumentError:
+Could not parse SQLAlchemy URL from given URL string
+```
+
+The issue was investigated using:
+
+- ECS stopped task information
+- CloudWatch logs
+- Secrets Manager inspection
+- SQLAlchemy URL parsing
+- ECS task definition inspection
+- IAM permission verification
+
+The database URL was corrected and the Secrets Manager version was updated.
+
+After redeployment:
+
+```text
+backend   RUNNING   HEALTHY
+nginx     RUNNING   HEALTHY
+ALB       healthy
+RDS       available
+```
+
+## 21. Security Architecture
+
+```text
+Public Subnets
+|
++-- Application Load Balancer
+|
+v
+Private Subnets
+|
++-- ECS Fargate
+|
++-- RDS PostgreSQL
+```
+
+Security groups control:
+
+```text
+ALB -> ECS
+ECS -> RDS
+ECS -> VPC Endpoints
+```
+
+The application and database are kept in private networking where appropriate.
+
+## 22. VPC Endpoints
+
+Configured endpoints include:
+
+```text
+ECR API
+ECR Docker
+CloudWatch Logs
+Secrets Manager
+S3
+```
+
+These provide private AWS service connectivity for the ECS environment.
+
+## 23. Documentation
+
+Project documentation is maintained under:
+
+```text
+docs/
+```
+
+Important files:
+
+```text
+docs/IT-Service-Desk-Capstone-Documentation.docx
+docs/IT-Service-Desk-Capstone presentation.pptx
+docs/capstone-submission.md
+docs/submission-plan.md
+```
+
+## 24. Evidence
+
+All deployment and troubleshooting evidence is stored under:
 
 ```text
 docs/screenshots/
 ```
 
-The evidence covers:
+Evidence covers:
 
 - Project setup
 - Docker configuration
@@ -332,43 +705,65 @@ The evidence covers:
 - CD pipeline
 - AWS CLI
 - EC2 provisioning
-- Security group configuration
-- EC2 SSH access
-- Production deployment
+- Terraform initialization
+- Terraform validation
+- Networking
+- Security groups
+- ECR
+- Docker images
+- Secrets Manager
+- RDS
+- ECS
+- IAM
+- CloudWatch
+- ECS task definition
+- Application Load Balancer
+- ECS service
+- Deployment events
 - Troubleshooting
-- Public application
-- API health check
-- Successful CD deployment
+- Database URL validation
+- ECS health
+- ALB target health
+- Final Terraform validation
+- Production application
+- Production ticket creation
 
-## Security
+## 25. Project Status
 
-Sensitive information must never be committed to Git.
+**PRODUCTION DEPLOYMENT VERIFIED**
 
-The following are intentionally excluded:
-
-```text
-.env
-*.pem
-*.key
-```
-
-The production `.env` file is maintained directly on the EC2 server.
-
-The EC2 private SSH key is stored securely outside the repository.
-
-PostgreSQL is not exposed publicly.
-
-## Project Status
-
-**COMPLETE**
-
-The IT Service Desk application has been:
+The application has been:
 
 - Developed
 - Containerized
 - Tested
 - Stored in GitHub
+- Integrated with GitHub Actions CI
+- Integrated with GitHub Actions CD
 - Deployed to AWS EC2
-- Integrated with CI
-- Integrated with CD
-- Publicly verified
+- Migrated to ECS Fargate
+- Integrated with Amazon ECR
+- Integrated with Application Load Balancer
+- Integrated with Amazon RDS PostgreSQL
+- Integrated with AWS Secrets Manager
+- Integrated with CloudWatch Logs
+- Secured using private subnets and security groups
+- Provisioned using Terraform
+- Validated through production API testing
+- Validated through ALB target health
+- Validated through ECS health checks
+- Validated through RDS availability
+
+## 26. Repository
+
+GitHub repository:
+
+```text
+https://github.com/sachinsnair96/capstone-it-service-desk
+```
+
+Current production branch:
+
+```text
+production-ready-v2
+```
